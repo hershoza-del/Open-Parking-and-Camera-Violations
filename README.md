@@ -1,6 +1,6 @@
 # Open Parking and Camera Violations
 
-On **August 1, 2022**, New York City officially expanded its network of more than 2,000 automated school-zone speed cameras to operate **24 hours a day, 7 days a week, year-round (24/7)**, eliminating the previous state restriction that turned cameras off between 10:00 PM to 6:00 AM. keeping the multi-million-row municipal dataset scoped for granular cleaning, timestamp standardization, and precinct-level financial analysis.
+On **August 1, 2022**, New York City officially expanded its network of more than 2,000 automated school-zone speed cameras to operate **24 hours a day, 7 days a week, year-round (24/7)**, eliminating the previous state restriction that turned cameras off between 10:00 PM to 6:00 AM. My project analyzes the scope of the change.
 
 ## Disclaimers
 
@@ -20,7 +20,7 @@ On **August 1, 2022**, New York City officially expanded its network of more tha
 |---|---|
 | Source | https://data.cityofnewyork.us/City-Government/Open-Parking-and-Camera-Violations/nc67-uf89/about_data |
 | Coverage | Car tickets on August 1, 2022 |
-| Rows |  car crashes |
+| Rows | car tickets |
 
 ## Findings
 
@@ -36,7 +36,10 @@ On **August 1, 2022**, New York City officially expanded its network of more tha
 
 **Observation**
 
-- 
+- **Speed cameras did keep ticketing after 10 PM.** In their first two hours of 24/7 operation, they issued 1,708 tickets, or 9.8% of everything they issued from 6 AM to midnight. That works out to about 850 tickets an hour, roughly the same pace as 9 PM.
+- **Speed cameras were the only type with more late-night tickets than expected.** Their standardized residual for 10 PM–12 AM was +14.3, while red-light (−4.4) and bus lane (−14.2) cameras both came in below what the overall mix would predict.
+- **Late-night speeding stood out even against red-light cameras, which already ran 24/7.** Speed cameras issued nearly twice the share of their tickets after 10 PM (9.8% vs. 5.3%). Red-light tickets tapered off at night as traffic thinned; speed tickets did not.
+- **Bus lane cameras issued nothing after 10 PM,** because they only ticket while the bus lane rules are in effect.
 
 ### Question 2: How much money did the first two hours of 24/7 enforcement bring in?
 
@@ -51,8 +54,11 @@ On **August 1, 2022**, New York City officially expanded its network of more tha
 
 **Observation**
 
-- 
-
+- **The first two hours brought in $89,433, which is 104.7% of the $85,400 in fines issued.** That means the city collected more than the face value of the tickets.
+- **Late payers made up the difference.** The tickets picked up $19,325 in late penalties and $6,438 in interest, minus $2,587 in reductions. That's why the paired t-test shows each ticket collecting $2.36 more than its fine on average (p < 0.001).
+- **Night tickets were paid almost as reliably as day tickets.** 88.4% of late-night speed tickets were paid in full, compared with 90.1% during the day. The 1.7-point gap is only just significant (p = 0.035), so the new hours did not attract drivers who were much less likely to pay.
+- **Caveat:** payments are counted as of the dataset's export date (November 2026), so these tickets had about four years to be paid.
+  
 ### Question 3: Are out-of-state plates less likely to pay in full, within the same ticket type? 
 
 **Tests**
@@ -64,6 +70,16 @@ On **August 1, 2022**, New York City officially expanded its network of more tha
 | Logistic regression (paid in full ~ out-of-state × camera) | Out-of-state OR = 0.50 (95% CI 0.45–0.55); camera OR = 0.99 (0.92–1.06), p = 0.66; interaction OR = 0.54 (0.46–0.62), p < 0.001 | Being out-of-state halves the odds of paying in full on a hand-written ticket and cuts them to about a quarter (OR = 0.27) on a camera ticket. For tri-state plates, ticket type makes no difference |
 | Chi-square test of independence (state × paid in full, out-of-state camera tickets, states with 100+ tickets) | χ²(6) = 66.9, p < 0.001, Cramér's V = 0.19; paid-in-full rates range from 61.4% (NC) to 86.9% (MA) | Among out-of-state camera tickets, payment rates differ by state (small effect) |
 
-**Observation**
+**Observations**
 
-- 
+- **Yes, out-of-state plates are less likely to pay in full for both ticket types.** On hand-written tickets, 84.7% of out-of-state plates paid in full, compared with 91.8% of tri-state plates.
+- **The gap more than doubles on camera tickets.** Only 74.4% of out-of-state camera tickets were paid in full, compared with 91.7% for tri-state plates, a gap of about 17 points instead of 7.
+- **The regression confirms that camera tickets make the gap worse.** Being out-of-state cuts the odds of paying in full roughly in half on a hand-written ticket (OR = 0.50) and to about a quarter on a camera ticket (OR = 0.27). The interaction term is significant (p < 0.001).
+
+## Epilogue: What happened amid and after 24/7 speed cameras?
+
+Though my altered dataset and findings only covered one day, August 1, 2022, it's important to discuss what changes and results were brought into light. 
+
+- **Tickets dropped quickly.** Camera speeding tickets fell 12% from August to September 2022 (Streetsblog NYC) and 30% after one year (NYC DOT). Fewer tickets means fewer drivers speeding past the cameras.
+- **Overnight and weekend tickets fell 40% over two years (NYC DOT Speed Camera Report, 2024).**
+- **Streets got safer during the new hours.** Traffic deaths in camera zones during the newly added hours fell 25% in the first year (NYC DOT), and camera locations had 9% fewer overnight and weekend injuries than similar locations without cameras (NYC DOT Speed Camera Report, 2024).
