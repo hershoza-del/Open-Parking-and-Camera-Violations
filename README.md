@@ -1,24 +1,24 @@
 # Open Parking and Camera Violations
 
-NYC
+On **August 1, 2022**, New York City officially expanded its network of more than 2,000 automated school-zone speed cameras to operate **24 hours a day, 7 days a week, year-round (24/7)**, eliminating the previous state restriction that turned cameras off between 10:00 PM to 6:00 AM. keeping the multi-million-row municipal dataset scoped for granular cleaning, timestamp standardization, and precinct-level financial analysis.
 
 ## Disclaimers
 
-- **With n = , almost every test is significant:** Effect sizes of V, w, η², or any other odds ratios can hoist a large difference.
-- **Some rows have missing boroughs:** From the original dataset, there were more rows than I thought that didn't state the boroughs. However, I was able to figure it out as the original dataset listed street names, instead. While I was able to uncover most of the missing boroughs, I was not able to uncover all of them. Any row with a missing borough is left **blank**.
+- **With n = 50066, almost every test is significant:** Effect sizes of V, w, η², or any other odds ratios can hoist a large difference.
+- **Violations that were left blank were taken out** From the original dataset, there 52,474 rows with unrecorded violations. For the purpose of data analysis, I felt that it was necessary to omit these unrecorded violations for my altered dataset. As a result, I am left with 50,066 rows. 
 - **MOST IMPORTANTLY:** Based on my discretion, not all categorical/numerical values from the original dataset were taken into account. Also, the statistical results down below are solely based from my altered dataset. 
 
 ## Approach
 
 - **Python (pandas/matplotlib):** cleaned and rearranged the data and a chart for each question (charts can be found on my LinkedIn page)
 - **SQL:** exploring and summarizing the data for each question
-- **R:** ran one statistical test for each question
+- **R:** ran statistical tests for each question
 
 ## Data
 
 | | |
 |---|---|
-| Source |  |
+| Source | https://data.cityofnewyork.us/City-Government/Open-Parking-and-Camera-Violations/nc67-uf89/about_data |
 | Coverage | Car tickets on August 1, 2022 |
 | Rows |  car crashes |
 
@@ -26,49 +26,44 @@ NYC
 
 ### Question 1: Did speed cameras keep ticketing after 10 PM, and was that unique to them?
 
-**Test**
+**Tests**
 
 | Test | Result | What it means |
 |---|---|---|
-| Chi-square goodness-of-fit (are crashes spread evenly over 24 hours?) | χ²(23) = 6,205.8, p < 0.001, Cohen's w = 0.33 | Crashes are not spread evenly across the day (medium effect) |
-| Logistic regression (injury ~ time period + weekday), reference = Midday, Monday | Evening OR = 1.28 (95% CI 1.22–1.35); Evening rush OR = 1.17 (1.12–1.23); Late night OR = 0.91 (0.86–0.96); Morning rush OR = 0.88 (0.83–0.93); all p < 0.001 | Compared with midday, the odds that a crash injures someone are 28% higher in the evening and 17% higher in the evening rush, and about 10% lower late at night and in the morning rush |
-| Same model, weekday terms | Only Thursday reaches p < 0.05 (OR = 1.07, p = 0.037); all other days p > 0.08 | The day of the week barely affects whether a crash causes an injury. The Thursday result would not survive a correction for testing six days |
+| Chi-square test of independence (camera type × time window, camera tickets from 6 AM to midnight) | χ²(2) = 231.8, p < 0.001, Cramér's V = 0.11 | The share of tickets issued after 10 PM depends on the camera type (small effect) |
+| Standardized residuals | More 10 PM–12 AM tickets than expected: Speed (+14.3). Fewer: Bus lane (−14.2, none issued after 10 PM), Red light (−4.4) | Speed cameras drive the late-night tickets; bus lane cameras issued none after 10 PM |
+| Two-proportion test (share of tickets after 10 PM, speed vs. red light) | Speed 9.8% (1,708 of 17,450) vs. red light 5.3% (68 of 1,290); difference = 4.5 points (95% CI 3.2–5.9), χ²(1) = 28.0, p < 0.001 | Even compared with red-light cameras, which already ran 24/7, speed cameras issued a larger share of their tickets after 10 PM |
 
 **Observation**
 
-- **Crashes peak on weekday afternoons:** 5 PM is the peak of rush hour and 3 AM in the very early morning is the quietest. Rush hour on a Friday afternoon is the worst time of the week when it came to car crashes.
-- **Weekends flip the pattern.** Even though it's not visible based on the statistical tests I ran, the weekend afternoon peak flattens, and the early-morning hours (midnight to 4 AM) are far busier than on weekdays. This matches weekend nightlife travel. Check out my LinkedIn to see the heatmap graph!
-- **Evening crashes are more likely to injure someone:** Did you know that severe pedestrian crashes rise nearly 40% in fall and winter evenings, when darkness falls during rush hour? The data from the NYC Department of Transportation includes the end of daylight saving time ([NYC DOT, Dusk and Darkness](https://www.nyc.gov/html/dot/html/pr2025/vision-zero-dusk-and-darkness-campaign.shtml).
+- 
 
 ### Question 2: How much money did the first two hours of 24/7 enforcement bring in?
 
-**Test**
+**Tests**
 
 | Test | Result | What it means |
 |---|---|---|
-| Kruskal-Wallis (daily crash rate ~ borough) | χ²(4) = 196.6, p < 0.001, ε² = 0.21 | Daily crash rates per resident differ across boroughs (large effect) |
-| Test of equal proportions (injury share by borough) | χ²(4) = 27.1, p < 0.001, Cramér's V = 0.02 | Injury shares differ, but the difference is very small (32.6% to 37.6%) |
+| Totals (speed camera tickets, 10 PM–12 AM, n = 1,708) | Fines = $85,400.00; collected = $89,433.28 (104.7% of fines); still due = $19,142.80; penalties = $19,325.00; interest = $6,438.06; reductions = $2,586.98 | The first two hours brought in about $89,400, more than the fines themselves, with about $19,100 still unpaid |
+| Payment status (same tickets) | Paid in full = 1,478; unpaid = 177; partially paid = 17; no balance = 36 | Most late-night speed tickets were paid in full |
+| Paired t-test (amount collected vs. fine, per ticket) | Mean difference = +$2.36 (95% CI $1.24–$3.48), t(1707) = 4.13, p < 0.001 | On average, each ticket collected $2.36 more than its fine, because penalties and interest were paid on late tickets |
+| Two-proportion test (paid in full, night vs. day speed tickets) | Night 88.4% vs. day 90.1%; difference = −1.7 points (95% CI −3.3 to −0.03), χ²(1) = 4.45, p = 0.035 | Night tickets were slightly less likely to be paid in full, but the gap is very small and only just significant |
 
 **Observation**
 
-- **The Bronx and Brooklyn have the highest crash rates per resident, but slightly:** Both boroughs had about 3.7 per 100,000 per day.
-- **Brooklyn has the most crashes, injuries, and deaths.** Based on my dataset, Brooklyn had 52 fatal crashes in from July-December, the most of any borough. 
-- **Manhattan's low rate can be misleading:** Manhattan is the busiest borough in New York City, as around 1.6 million commuters come in each day. This roughly doubles its daytime population, so dividing by residents understates how busy its streets are ([U.S. Census Bureau](https://census.gov/newsroom/archives/2013-pr/cb13-r17.html)).
-- **Staten Island has the lowest crash rate and injury share, despite the highest car ownership:** Staten Island has around a 83% car ownership rate, but its relatively lower density, compared with the other four boroughs, means fewer pedestrians and cyclists get hit. From my altered dataset, for instance, 133 pedestrians and 44 cyclists were injured in Staten Island compared with 1,434 and 1,061 in Brooklyn. ([NY State Comptroller](https://www.osc.ny.gov/press/releases/2024/09/draft-dinapoli-nyc-metro-transportation-costs-grew-slower-other-major-cities-still-rose-29-percent)).
+- 
 
 ### Question 3: Are out-of-state plates less likely to pay in full, within the same ticket type? 
 
-**Test**
+**Tests**
 
 | Test | Result | What it means |
 |---|---|---|
-| Chi-square test of independence (factor × injury) | χ²(10) = 2,507.1, p < 0.001, Cramér's V = 0.24 | The injury rate depends on the cause of the crash (small to moderate effect) |
-| Standardized residuals | More injuries than expected: Failure to Yield (+30.1), Traffic Control Disregarded (+16.7), Unsafe Speed (+6.1). Fewer: Passing Too Closely (−28.9), Backing Unsafely (−18.7), Passing/Lane Usage (−14.6) | Shows which causes drive the overall result |
-| Fisher's exact test, each factor vs. all others (fatal crash), Holm-adjusted | Unsafe Speed OR = 12.57, p < 0.001. Lower odds: Inattention (OR = 0.44, p = 0.005), Following Too Closely (OR = 0.09, p = 0.005), Passing Too Closely (OR = 0, p = 0.03). Others not significant | Speeding crashes have about 12.6 times the odds of being fatal |
+| One-sided two-proportion test, hand-written tickets (paid in full, tri-state vs. out-of-state) | Tri-state 91.8% vs. out-of-state 84.7%, χ²(1) = 182.7, p < 0.001 | On hand-written tickets, out-of-state plates are less likely to pay in full |
+| One-sided two-proportion test, camera tickets (paid in full, tri-state vs. out-of-state) | Tri-state 91.7% vs. out-of-state 74.4%, χ²(1) = 730.0, p < 0.001 | On camera tickets the gap is much wider (about 17 points vs. 7) |
+| Logistic regression (paid in full ~ out-of-state × camera) | Out-of-state OR = 0.50 (95% CI 0.45–0.55); camera OR = 0.99 (0.92–1.06), p = 0.66; interaction OR = 0.54 (0.46–0.62), p < 0.001 | Being out-of-state halves the odds of paying in full on a hand-written ticket and cuts them to about a quarter (OR = 0.27) on a camera ticket. For tri-state plates, ticket type makes no difference |
+| Chi-square test of independence (state × paid in full, out-of-state camera tickets, states with 100+ tickets) | χ²(6) = 66.9, p < 0.001, Cramér's V = 0.19; paid-in-full rates range from 61.4% (NC) to 86.9% (MA) | Among out-of-state camera tickets, payment rates differ by state (small effect) |
 
 **Observation**
 
-- **Speed makes crashes deadly:** Unsafe speed causes 4.8% of crashes but 38% of fatal ones. To put that into perspective, a pedestrian's risk of death rises from 10% at 23 mph to 50% at 42 mph ([AAA Foundation](https://aaafoundation.org/impact-speed-pedestrians-risk-severe-injury-death/)).
-- **Failure to yield is the most likely cause to injure someone:** It injured 963 pedestrians, close to distraction's 1,057, from a third as many crashes. From their data, the NYC Department of Transportation found it is the main factor in 27% of crashes that kill or seriously injure pedestrians ([NYC TLC](https://www.nyc.gov/assets/tlc/downloads/pdf/tips_for_sharing_street.pdf)).
-- **Distraction is the most common cause but less severe:** Even though driver inattention/distraction is so common, it still ranks second in fatal crashes, after unsafe speed.
-- **Low-speed maneuvers rarely injure anyone:** Factors like passing too closely, backing, and improper lane use are mostly fender-benders.
+- 
